@@ -1,6 +1,4 @@
 package api.base;
-import static io.restassured.RestAssured.*;
-
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.slf4j.Logger;
@@ -8,19 +6,21 @@ import org.slf4j.LoggerFactory;
 
 import java.io.File;
 
+import static io.restassured.RestAssured.*;
+
+
 public class APIBase {
 
     private static final Logger logger = LoggerFactory.getLogger(APIBase.class);
 
     protected String baseURL;
 
-    public APIBase(String baserURL) {
-        this.baseURL = baserURL;
-//ELimina el pedido de certificado de seguridad de HTTPS en embiente de pruebas
+    public APIBase(String baseURL) {
+        this.baseURL = baseURL;
         useRelaxedHTTPSValidation();
     }
 
-    public Response get(String endpoint) {
+    public Response get(String endpoint){
 
         Response response = given().contentType(ContentType.JSON)
                 .when().log().all().get(baseURL+endpoint);
@@ -28,7 +28,6 @@ public class APIBase {
         logger.info("Response: " + response.asString());
 
         return response;
-
     }
 
     public Response post(String endpoint, Object body){
@@ -43,7 +42,8 @@ public class APIBase {
     }
 
     public Response put(String endpoint, Object body, String token){
-        Response response = given().contentType(ContentType.JSON)
+
+        Response response = given().contentType("application/json").accept("application/json")
                 .cookie("token",token).body(body).when().log().all().put(baseURL+endpoint);
 
         return  response;
@@ -66,5 +66,8 @@ public class APIBase {
 
         return response;
     }
+
+
+
 
 }
