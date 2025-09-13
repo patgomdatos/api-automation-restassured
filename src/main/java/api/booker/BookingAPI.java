@@ -6,7 +6,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import pojo.Booking;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class BookingAPI extends APIBase {
@@ -17,68 +19,67 @@ public class BookingAPI extends APIBase {
     private static final String AUTH_ENDPOINT = "/auth";
     private static final String BOOKING_ENDPOINT = "/booking";
 
-    private String token;
+    // private String token;
 
     public BookingAPI() {
         super(BASE_URL);
-        token = getToken();
+        // token = getToken();
     }
 
+    public Response createBooking(Booking booking) {
 
-    public Response createBooking(Booking booking){
+        Map<String, Object> bookingDates = new HashMap<>();
+        bookingDates.put("checkin", booking.getCheckin());
+        bookingDates.put("checkout", booking.getCheckout());
 
-        Map<String,Object> bookingDates = new HashMap<>();
-        bookingDates.put("checkin",booking.getCheckin());
-        bookingDates.put("checkout",booking.getCheckout());
+        Map<String, Object> body = new HashMap<>();
+        body.put("firstname", booking.getFirstname());
+        body.put("lastname", booking.getLastname());
+        body.put("totalprice", booking.getTotalprice());
+        body.put("depositpaid", booking.isDepositpaid());
+        body.put("bookingdates", bookingDates);
+        body.put("additionalneeds", booking.getAdditionalneeds());
 
-        Map<String,Object> body = new HashMap<>();
-        body.put("firstname",booking.getFirstname());
-        body.put("lastname",booking.getLastname());
-        body.put("totalprice",booking.getTotalprice());
-        body.put("depositpaid",booking.isDepositpaid());
-        body.put("bookingdates",bookingDates);
-        body.put("additionalneeds",booking.getAdditionalneeds());
-
-        return post(BOOKING_ENDPOINT,body);
+        return post(BOOKING_ENDPOINT, body);
     }
 
-    public String getToken(){
+    public String getToken() {
 
-        Map<String,Object> body = new HashMap<>();
-        body.put("username","admin");
-        body.put("password","password123");
+        Map<String, Object> body = new HashMap<>();
+        body.put("username", "admin");
+        body.put("password", "password123");
 
-        Response response = post(AUTH_ENDPOINT,body);
+        Response response = post(AUTH_ENDPOINT, body);
 
         return response.jsonPath().getString("token");
 
     }
 
-    public Response getBooking(int bookingId){
-        return get(BOOKING_ENDPOINT+"/"+bookingId);
-    }
-    // Booking es el objeto para el body en el Postman
-    public Response updateBooking(Booking booking, int bookingId, String updateToken){
-
-        Map<String,Object> bookingDates = new HashMap<>();
-        bookingDates.put("checkin",booking.getCheckin());
-        bookingDates.put("checkout",booking.getCheckout());
-
-        Map<String,Object> body = new HashMap<>();
-        body.put("firstname",booking.getFirstname());
-        body.put("lastname",booking.getLastname());
-        body.put("totalprice",booking.getTotalprice());
-        body.put("depositpaid",booking.isDepositpaid());
-        body.put("bookingdates",bookingDates);
-        body.put("additionalneeds",booking.getAdditionalneeds());
-
-        //se usa body, para que se pueda a futura usar el put para otros, no solo para booking
-        return put(BOOKING_ENDPOINT+"/"+bookingId,body,updateToken);
+    public Response getBooking(int bookingId) {
+        return get(BOOKING_ENDPOINT + "/" + bookingId);
     }
 
-    public Response deleteBooking(int bookingId, String deleteToken){
+    public Response updateBooking(Booking booking, int bookingId, String updateToken) {
 
-        return delete(BOOKING_ENDPOINT+"/"+bookingId,deleteToken);
+        Map<String, Object> bookingDates = new HashMap<>();
+        bookingDates.put("checkin", booking.getCheckin());
+        bookingDates.put("checkout", booking.getCheckout());
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("firstname", booking.getFirstname());
+        body.put("lastname", booking.getLastname());
+        body.put("totalprice", booking.getTotalprice());
+        body.put("depositpaid", booking.isDepositpaid());
+        body.put("bookingdates", bookingDates);
+        body.put("additionalneeds", booking.getAdditionalneeds());
+
+        return put(BOOKING_ENDPOINT + "/" + bookingId, body, updateToken);
+
+    }
+
+    public Response deleteBooking(int bookingId, String deleteToken) {
+
+        return delete(BOOKING_ENDPOINT + "/" + bookingId, deleteToken);
 
     }
 
